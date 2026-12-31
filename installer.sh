@@ -75,7 +75,7 @@ if [ "$CHECK" = 0 ]; then
  if [ -n "$INSTALLED" ]; then printf 'Installed: %s | Available: %s\n' "$INSTALLED" "$VERSION"; else printf 'New installation: %s\n' "$VERSION"; fi
 fi
 step '[2/4] Downloading the verified plugin package'
-wget -O "$WORK/$NAME" "$RELEASE/v$VERSION/$NAME" || fail 'Plugin download failed.'
+wget -qO "$WORK/$NAME" "$RELEASE/v$VERSION/$NAME" || fail 'Plugin download failed.'
 step '[3/4] Verifying plugin integrity'
 [ "$(wc -c < "$WORK/$NAME" | awk '{print $1}')" = "$BYTES" ] || fail 'Plugin size mismatch.'
 printf '%s  %s\n' "$HASH" "$WORK/$NAME" | sha256sum -c - >/dev/null || fail 'Plugin checksum mismatch.'
