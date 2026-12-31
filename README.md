@@ -15,11 +15,13 @@ A dedicated Enigma2 plugin for installing, organizing, repairing and updating sa
 
 ## Installation
 
-On a compatible Enigma2 receiver with Python 3 and opkg:
+Run the smart installer on a compatible Enigma2 receiver with Python 3, opkg, wget, OpenSSL and SHA-256 utilities:
 
 ```sh
-wget -O /tmp/cineview-picons.ipk 'https://github.com/habeb-s/CineView-Picons-Manager/releases/download/v1.0.0/CineView_Picons_Manager_1.0.0_all.ipk' && opkg install /tmp/cineview-picons.ipk
+wget -O /tmp/cineview-picons-installer.sh https://raw.githubusercontent.com/habeb-s/CineView-Picons-Manager/main/installer.sh && sh /tmp/cineview-picons-installer.sh
 ```
+
+The same command works for future official releases. The installer verifies the signed release manifest and package SHA-256, avoids a redundant installation or downgrade, and does not replace existing picons or channel lists.
 
 Restart the Enigma2 graphical interface after installation and open CineView Picons Manager from the Plugins menu.
 
