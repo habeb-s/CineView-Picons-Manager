@@ -13,10 +13,11 @@ A dedicated Enigma2 plugin for installing, organizing, repairing and updating sa
 - Protected external package downloads and catalog updates without bundling the entire archive in the plugin.
 - A unified interface following the CineView design identity.
 - Background download and installation: continue watching TV and receive a completion notification.
-- A single protected archive when all satellites and extras are selected (individual package fallback and resumable downloads).
-- Improved compatibility with Python 2.7.9+ and Python 3.6–3.14; IPK and DEB packages for supported Enigma2 and DreamOS images.
+- A single protected archive when all satellites and extras are selected (individual package fallback and resumable downloads); pause, resume and cancel transfers.
+- Improved compatibility with Python 2.7.9+ and Python 3.6–3.14; automatic IPK/opkg or DEB/dpkg selection for supported Enigma2 images, including DreamOS 2.5 and 2.6.
 - WQHD (2560×1440) interface support for compatible images, including OpenATV 8.1.
-- Signed, independently updatable content catalog with clear Current and Update package indicators.
+- Signed, independently updatable content catalog and Smart Update Installed Picons (changed installed packages only; signed delta when available, full package fallback).
+- Package indicators: **Current** (tracked package at latest revision), **Update** (tracked package has a newer revision), **Untracked** (not tracked by the manager; does not necessarily mean missing picons).
 
 ## Installation
 
@@ -30,7 +31,7 @@ The same command works for future official releases. The installer verifies the 
 
 Restart the Enigma2 graphical interface after installation and open CineView Picons Manager from the Plugins menu.
 
-The 1.2.0 beta was tested by the project owner on a Dreambox DM920 (background installation, full satellite selection and completion notification). The release payload was checked across Python 2.7 and 3.6–3.14 in isolated runtime tests. Physical testing on every image is not claimed. Coverage and image compatibility may vary with the receiver, image and current satellite services. Some channel artwork is being refined through independent catalog updates.
+The 1.2.0 beta was tested by the project owner on a Dreambox DM920 (background installation, full satellite selection and completion notification). The release payload was checked across Python 2.7 and 3.6–3.14 in isolated runtime tests. DreamOS 2.6 support is addressed in the build, but physical tests on a DreamOS 2.6 receiver and on every supported image are not claimed. Coverage and image compatibility may vary with the receiver, image and current satellite services. Some channel artwork is being refined through independent catalog updates.
 
 ## Credits & acknowledgements
 
