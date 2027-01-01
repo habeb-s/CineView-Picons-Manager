@@ -1,8 +1,11 @@
 {
   "schema": 1,
   "package": "enigma2-plugin-extensions-cineviewpiconsmanager",
-  "version": "1.0.0",
-  "filename": "CineView_Picons_Manager_1.0.0_all.ipk",
-  "sha256": "64154d518002bef0dc17da133eca9dc81831a998967ac810b382a7da462610b0",
-  "bytes": 69844
+  "version": "1.2.0",
+  "filename": "CineView_Picons_Manager_1.2.0_all.ipk",
+  "sha256": "a23fb4208ae57425167570be38497f0aba0733f6e859d191f8c147046c41efca",
+  "bytes": 2272268,
+  "deb_filename": "CineView_Picons_Manager_1.2.0_all.deb",
+  "deb_sha256": "a4c0a7567892cb616bd935ddd99e8cd8869b148e47e8deb80a5ae2805fdb21e8",
+  "deb_bytes": 2271228
 }

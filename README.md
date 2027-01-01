@@ -1,4 +1,4 @@
-# CineView Picons Manager V1.0.0
+# CineView Picons Manager V1.2.0
 
 A dedicated Enigma2 plugin for installing, organizing, repairing and updating satellite channel picons. The project focuses on accurate service references, satellite coverage and visual consistency across channel packages.
 
@@ -6,16 +6,21 @@ A dedicated Enigma2 plugin for installing, organizing, repairing and updating sa
 
 - 220×132 PNG picons.
 - Satellite coverage from 33°W to 113°E, with individual or multiple satellite selection.
-- 82 packages, 43,228 PNG assets and 41,270 indexed service references.
+- 80 satellite selections, 82 packages, 43,257 PNG assets and 41,299 indexed service references.
 - Integration with CineView Motor Settings and favourites repair.
 - HDD, USB or custom installation paths.
 - Merge, replace or create a new picon folder, with backup options.
 - Protected external package downloads and catalog updates without bundling the entire archive in the plugin.
 - A unified interface following the CineView design identity.
+- Background download and installation: continue watching TV and receive a completion notification.
+- A single protected archive when all satellites and extras are selected (individual package fallback and resumable downloads).
+- Improved compatibility with Python 2.7.9+ and Python 3.6–3.14; IPK and DEB packages for supported Enigma2 and DreamOS images.
+- WQHD (2560×1440) interface support for compatible images, including OpenATV 8.1.
+- Signed, independently updatable content catalog with clear Current and Update package indicators.
 
 ## Installation
 
-Run the smart installer on a compatible Enigma2 receiver with Python 3, opkg, wget, OpenSSL and SHA-256 utilities:
+Run the smart installer on a compatible Enigma2 receiver with Python 2.7.9+ or Python 3.6+, opkg or dpkg (automatically selected), wget, OpenSSL and SHA-256 utilities:
 
 ```sh
 wget -qO /tmp/install.sh https://raw.githubusercontent.com/habeb-s/CineView-Picons-Manager/main/install.sh && sh /tmp/install.sh
@@ -25,7 +30,7 @@ The same command works for future official releases. The installer verifies the 
 
 Restart the Enigma2 graphical interface after installation and open CineView Picons Manager from the Plugins menu.
 
-The release candidate was tested successfully by the project owner on a Vu+ Duo 4K SE. Coverage and image compatibility may vary with the receiver, image and current satellite services.
+The 1.2.0 beta was tested by the project owner on a Dreambox DM920 (background installation, full satellite selection and completion notification). The release payload was checked across Python 2.7 and 3.6–3.14 in isolated runtime tests. Physical testing on every image is not claimed. Coverage and image compatibility may vary with the receiver, image and current satellite services. Some channel artwork is being refined through independent catalog updates.
 
 ## Credits & acknowledgements
 
@@ -35,4 +40,4 @@ Special thanks and full appreciation go to the original picon designers, develop
 
 CineView does not claim ownership of third-party artwork. All rights in original artwork remain with the respective rights holders; channel logos and trademarks belong to their respective owners.
 
-**Developed by habeb-s — CineView Projects © 2026**
+**Developed by habeb-s — CineView Projects © 2027**

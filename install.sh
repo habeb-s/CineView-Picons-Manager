@@ -1,5 +1,5 @@
 #!/bin/sh
-# CineView Picons Manager | habeb-s (c) 2026
+# CineView Picons Manager | habeb-s (c) 2027
 set -eu
 BASE='https://raw.githubusercontent.com/habeb-s/CineView-Picons-Manager/main'
 RELEASE='https://github.com/habeb-s/CineView-Picons-Manager/releases/download'
@@ -16,14 +16,21 @@ ok(){ say "$G" "[OK] $*"; }
 step(){ say "$B" "$*"; }
 say "$C" '=================================================='
 say "$C" '       CINEVIEW PICONS MANAGER | SMART INSTALLER'
-say "$C" '                habeb-s (c) 2026'
+say "$C" '                habeb-s (c) 2027'
 say "$C" '=================================================='
-for x in wget python3 openssl sha256sum mktemp awk wc; do command -v "$x" >/dev/null 2>&1 || fail "Missing utility: $x"; done
-python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3,6) else 1)' || fail 'Python 3.6 or later required.'
+for x in wget openssl sha256sum mktemp awk wc; do command -v "$x" >/dev/null 2>&1 || fail "Missing utility: $x"; done
+PY=''
+for x in python3 python2 python; do
+ if command -v "$x" >/dev/null 2>&1 && "$x" -c 'import sys; sys.exit(0 if ((sys.version_info[0]==2 and sys.version_info >= (2,7,9)) or (sys.version_info[0]==3 and sys.version_info >= (3,6))) else 1)' >/dev/null 2>&1; then PY="$x"; break; fi
+done
+[ -n "$PY" ] || fail 'Python 2.7.9+ or Python 3.6+ required.'
+PM=opkg
+if command -v dpkg >/dev/null 2>&1 && command -v dpkg-query >/dev/null 2>&1 && [ "$(dpkg-query -W -f='${Status}' enigma2 2>/dev/null || :)" = 'install ok installed' ]; then PM=dpkg; fi
+if [ "$PM" = dpkg ]; then FORMAT=deb; else FORMAT=ipk; fi
 if [ "$CHECK" = 0 ]; then
  [ "$(id -u)" = 0 ] || fail 'Root privileges required.'
  [ -d /etc/enigma2 ] || fail 'Enigma2 receiver not detected.'
- command -v opkg >/dev/null 2>&1 || fail 'opkg package manager not found.'
+ command -v "$PM" >/dev/null 2>&1 || fail "Package manager $PM not found."
  printf 'Receiver: %s | Architecture: %s\n' "$(cat /proc/stb/info/model 2>/dev/null || uname -m)" "$(uname -m)"
 fi
 umask 077
@@ -54,24 +61,37 @@ nta0awvycALIs5My7oMPgMrPir9r+u7nxhpLlRTtkq4/AgMBAAE=
 -----END PUBLIC KEY-----
 CINEVIEW_PUBLIC_KEY
 openssl dgst -sha256 -verify "$WORK/release-public.pem" -signature "$WORK/version.json.sig" "$WORK/version.json" >/dev/null || fail 'Release signature is invalid.'
-python3 - "$WORK/version.json" > "$WORK/fields" <<'PYTHON' || fail 'Invalid release manifest.'
+"$PY" - "$WORK/version.json" "$FORMAT" > "$WORK/fields" <<'PYTHON' || fail 'Invalid release manifest.'
+from __future__ import print_function
 import json,re,sys
 with open(sys.argv[1]) as f:m=json.load(f)
 assert m['schema']==1 and m['package']=='enigma2-plugin-extensions-cineviewpiconsmanager'
-v=m['version']; n=m['filename']; h=m['sha256']; size=m['bytes']
-assert isinstance(v,str) and re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+',v)
-assert n=='CineView_Picons_Manager_'+v+'_all.ipk'
-assert isinstance(h,str) and re.fullmatch(r'[0-9a-f]{64}',h)
+v=m['version']; fmt=sys.argv[2]
+assert fmt in ('ipk','deb')
+if fmt=='deb':n,h,size=m['deb_filename'],m['deb_sha256'],m['deb_bytes']
+else:n,h,size=m['filename'],m['sha256'],m['bytes']
+assert re.match(r'^[0-9]+\.[0-9]+\.[0-9]+$',v) and v.strip()==v
+assert n=='CineView_Picons_Manager_'+v+'_all.'+fmt
+assert re.match(r'^[0-9a-f]{64}$',h) and len(h)==64
 assert type(size) is int and 0<size<=10485760
 print(v,n,h,size)
 PYTHON
 IFS=' ' read -r VERSION NAME HASH BYTES < "$WORK/fields" || fail 'Manifest could not be read.'
-ok "Official version: $VERSION (signature verified)"
-installed_version(){ opkg status "$PACKAGE" 2>/dev/null | awk '/^Version: /{v=$2} /^Status: /{if($NF=="installed")installed=1} END{if(installed)print v}'; }
+ok "Official version: $VERSION (signature verified) | Package: $FORMAT"
+installed_version(){
+ if [ "$PM" = dpkg ]; then
+  dpkg-query -W -f='${Status}|${Version}\n' "$PACKAGE" 2>/dev/null | awk -F'|' '$1=="install ok installed"{print $2}'
+ else
+  opkg status "$PACKAGE" 2>/dev/null | awk '/^Version: /{v=$2} /^Status: /{if($NF=="installed")installed=1} END{if(installed)print v}'
+ fi
+}
+newer_than(){
+ if [ "$PM" = dpkg ]; then dpkg --compare-versions "$1" gt "$2"; else opkg compare-versions "$1" gt "$2"; fi
+}
 if [ "$CHECK" = 0 ]; then
  INSTALLED=$(installed_version)
  if [ "$INSTALLED" = "$VERSION" ]; then ok "Version $VERSION is already installed."; exit 0; fi
- if [ -n "$INSTALLED" ] && opkg compare-versions "$INSTALLED" gt "$VERSION" >/dev/null 2>&1; then ok "Newer version $INSTALLED is already installed; no downgrade performed."; exit 0; fi
+ if [ -n "$INSTALLED" ] && newer_than "$INSTALLED" "$VERSION" >/dev/null 2>&1; then ok "Newer version $INSTALLED is already installed; no downgrade performed."; exit 0; fi
  if [ -n "$INSTALLED" ]; then printf 'Installed: %s | Available: %s\n' "$INSTALLED" "$VERSION"; else printf 'New installation: %s\n' "$VERSION"; fi
 fi
 step '[2/4] Downloading the verified plugin package'
@@ -82,7 +102,7 @@ printf '%s  %s\n' "$HASH" "$WORK/$NAME" | sha256sum -c - >/dev/null || fail 'Plu
 ok "SHA-256 verified ($BYTES bytes)"
 if [ "$CHECK" = 1 ]; then ok 'CHECK COMPLETE — no receiver files changed.'; exit 0; fi
 step '[4/4] Installing CineView Picons Manager'
-opkg install "$WORK/$NAME" || fail 'opkg reported an error. Review the package manager output.'
+if [ "$PM" = dpkg ]; then dpkg -i "$WORK/$NAME" || fail 'dpkg reported an error. Review package manager output.'; else opkg install "$WORK/$NAME" || fail 'opkg reported an error. Review package manager output.'; fi
 [ "$(installed_version)" = "$VERSION" ] || fail 'Installed package version could not be confirmed.'
 ok "INSTALLATION SUCCESSFUL — version $VERSION"
 say "$C" 'Restart the Enigma2 GUI, then open CineView Picons Manager.'
