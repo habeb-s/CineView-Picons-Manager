@@ -66,18 +66,19 @@ from __future__ import print_function
 import json,re,sys
 with open(sys.argv[1]) as f:m=json.load(f)
 assert m['schema']==1 and m['package']=='enigma2-plugin-extensions-cineviewpiconsmanager'
-v=m['version']; fmt=sys.argv[2]
+v=m['version']; pv=m.get('package_version',v); fmt=sys.argv[2]
 assert fmt in ('ipk','deb')
 if fmt=='deb':n,h,size=m['deb_filename'],m['deb_sha256'],m['deb_bytes']
 else:n,h,size=m['filename'],m['sha256'],m['bytes']
 assert re.match(r'^[0-9]+\.[0-9]+\.[0-9]+$',v) and v.strip()==v
-assert n=='CineView_Picons_Manager_'+v+'_all.'+fmt
+assert pv==v or re.match(r'^'+re.escape(v)+r'-r[1-9][0-9]*$',pv)
+assert n=='CineView_Picons_Manager_'+pv+'_all.'+fmt
 assert re.match(r'^[0-9a-f]{64}$',h) and len(h)==64
 assert type(size) is int and 0<size<=10485760
-print(v,n,h,size)
+print(v,pv,n,h,size)
 PYTHON
-IFS=' ' read -r VERSION NAME HASH BYTES < "$WORK/fields" || fail 'Manifest could not be read.'
-ok "Official version: $VERSION (signature verified) | Package: $FORMAT"
+IFS=' ' read -r VERSION PACKAGE_VERSION NAME HASH BYTES < "$WORK/fields" || fail 'Manifest could not be read.'
+ok "Official version: $VERSION (signature verified) | Build: $PACKAGE_VERSION | Package: $FORMAT"
 installed_version(){
  if [ "$PM" = dpkg ]; then
   dpkg-query -W -f='${Status}|${Version}\n' "$PACKAGE" 2>/dev/null | awk -F'|' '$1=="install ok installed"{print $2}'
@@ -86,13 +87,13 @@ installed_version(){
  fi
 }
 newer_than(){
- if [ "$PM" = dpkg ]; then dpkg --compare-versions "$1" gt "$2"; else opkg compare-versions "$1" gt "$2"; fi
+ if [ "$PM" = dpkg ]; then dpkg --compare-versions "$1" gt "$2"; else opkg compare-versions "$1" ">>" "$2"; fi
 }
 if [ "$CHECK" = 0 ]; then
  INSTALLED=$(installed_version)
- if [ "$INSTALLED" = "$VERSION" ]; then ok "Version $VERSION is already installed."; exit 0; fi
- if [ -n "$INSTALLED" ] && newer_than "$INSTALLED" "$VERSION" >/dev/null 2>&1; then ok "Newer version $INSTALLED is already installed; no downgrade performed."; exit 0; fi
- if [ -n "$INSTALLED" ]; then printf 'Installed: %s | Available: %s\n' "$INSTALLED" "$VERSION"; else printf 'New installation: %s\n' "$VERSION"; fi
+ if [ "$INSTALLED" = "$PACKAGE_VERSION" ]; then ok "Version $VERSION (build $PACKAGE_VERSION) is already installed."; exit 0; fi
+ if [ -n "$INSTALLED" ] && newer_than "$INSTALLED" "$PACKAGE_VERSION" >/dev/null 2>&1; then ok "Newer version $INSTALLED is already installed; no downgrade performed."; exit 0; fi
+ if [ -n "$INSTALLED" ]; then printf 'Installed: %s | Available: %s\n' "$INSTALLED" "$PACKAGE_VERSION"; else printf 'New installation: %s\n' "$VERSION"; fi
 fi
 step '[2/4] Downloading the verified plugin package'
 wget -qO "$WORK/$NAME" "$RELEASE/v$VERSION/$NAME" || fail 'Plugin download failed.'
@@ -103,8 +104,8 @@ ok "SHA-256 verified ($BYTES bytes)"
 if [ "$CHECK" = 1 ]; then ok 'CHECK COMPLETE — no receiver files changed.'; exit 0; fi
 step '[4/4] Installing CineView Picons Manager'
 if [ "$PM" = dpkg ]; then dpkg -i "$WORK/$NAME" || fail 'dpkg reported an error. Review package manager output.'; else opkg install "$WORK/$NAME" || fail 'opkg reported an error. Review package manager output.'; fi
-[ "$(installed_version)" = "$VERSION" ] || fail 'Installed package version could not be confirmed.'
-ok "INSTALLATION SUCCESSFUL — version $VERSION"
+[ "$(installed_version)" = "$PACKAGE_VERSION" ] || fail 'Installed package version could not be confirmed.'
+ok "INSTALLATION SUCCESSFUL — version $VERSION (build $PACKAGE_VERSION)"
 say "$C" 'Restart the Enigma2 GUI, then open CineView Picons Manager.'
 say "$C" 'Existing picons and channel lists have not been replaced by this installer.'
 say "$C" 'Thank you for using CineView Picons Manager.'

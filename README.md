@@ -33,6 +33,14 @@ Restart the Enigma2 graphical interface after installation and open CineView Pic
 
 The 1.2.0 beta was tested by the project owner on a Dreambox DM920 (background installation, full satellite selection and completion notification). The release payload was checked across Python 2.7 and 3.6–3.14 in isolated runtime tests. DreamOS 2.6 support is addressed in the build, but physical tests on a DreamOS 2.6 receiver and on every supported image are not claimed. Coverage and image compatibility may vary with the receiver, image and current satellite services. Some channel artwork is being refined through independent catalog updates.
 
+## 1.2.0 maintenance update (package revision r1)
+- Verified on a physical Vu+ Duo 4K SE running OpenATV 8.1.0 with the active WQHD (2560×1440) skin and Python 3.14.
+- Corrected the INFO key on modern OpenATV and added a resolution-aware native virtual keyboard for search, custom storage paths and new folder names, matching the CineView interface. Older image keyboard behavior is retained.
+- Physical receiver checks included the main interface, tools, storage, INFO, text entry, filtered search, folder-name dialog, and individual satellite download (1,272 picons) using an isolated test location. The full archive and background completion were previously confirmed by the owner on DM920.
+- The maintenance payload passed isolated Python 2.7 and 3.6–3.14 compatibility checks. The smart installer passed 18 upgrade, package selection, checksum, signature and rollback-prevention scenarios. DreamOS 2.6 has not been physically tested.
+- The official release, tag, visible plugin version and smart installation command remain **1.2.0**. The package-manager revision `1.2.0-r1` enables an upgrade from the original 1.2.0 build. Run the same smart installer and restart the Enigma2 GUI. The r1 assets are the corrected builds; the original assets remain available for existing direct links but are superseded.
+- No picon catalog, download archive, channel list or existing picon storage changes are included in this maintenance update.
+
 ## Credits & acknowledgements
 
 The majority of the picons included in this project have been collected from established picon websites, repositories and contributions from the wider Enigma2 community. Missing or unsuitable picons have been newly created or adapted to improve channel coverage, service reference accuracy and visual consistency.
